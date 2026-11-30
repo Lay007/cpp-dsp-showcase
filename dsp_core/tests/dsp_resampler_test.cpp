@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cmath>
 #include <numeric>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -52,4 +53,44 @@ TEST(DspResampler, MaintainsDcLevelInSteadyState) {
         output.begin() + static_cast<std::ptrdiff_t>(80),
         output.end() - static_cast<std::ptrdiff_t>(80));
     EXPECT_NEAR(mean(steady_state), 1.0, 0.03);
+}
+
+TEST(DspResampler, MatchesZeroStuffedConvolutionThroughBothEdges) {
+    using namespace dsp_core::dsp;
+    constexpr int taps = 15;
+    for (auto [up, down] : {std::pair{3, 2}, {2, 3}, {1, 4}, {4, 1}, {6, 4}, {19, 2}, {1, 1}}) {
+        for (const Signal& input : {Signal{}, Signal{0.75}, Signal{1.0, -0.5, 0.25, 0.875, -1.0}}) {
+            SCOPED_TRACE(::testing::Message() << up << "/" << down << ", N=" << input.size());
+            Signal stuffed(input.size() * up, 0.0);
+            for (std::size_t n = 0; n < input.size(); ++n) stuffed[n * up] = input[n];
+            auto h = design_lowpass_fir(taps, 0.45 / std::max(up, down));
+            for (auto& coefficient : h) coefficient *= up;
+            const auto full = convolve(stuffed, h);
+            const auto actual = resample_rational(input, up, down, taps, 0.9);
+            ASSERT_EQ(actual.size(), (stuffed.size() + down - 1) / down);
+            for (std::size_t n = 0; n < actual.size(); ++n) {
+                EXPECT_NEAR(actual[n], full[taps / 2 + n * down], 1e-12);
+            }
+        }
+    }
+}
+
+TEST(DspResampler, RejectsAnAliasedToneWhenDecimatingByThree) {
+    using namespace dsp_core::dsp;
+    auto decimate_tone = [](double frequency_hz) {
+        const auto tone = generate_tone(3072, 48'000.0, frequency_hz);
+        return resample_rational(tone, 1, 3, 127, 0.95);
+    };
+    const auto passband = decimate_tone(1'000.0);
+    const auto alias = decimate_tone(10'000.0);  // folds to 6 kHz at 16 kS/s
+    ASSERT_EQ(passband.size(), 1024U);
+    ASSERT_EQ(alias.size(), passband.size());
+    auto steady_rms = [](const Signal& output) {
+        // 960 steady-state samples contain whole periods of both output tones.
+        return rms(Signal(output.begin() + 32, output.end() - 32));
+    };
+    const double passband_rms = steady_rms(passband);
+    const double alias_rms = steady_rms(alias);
+    EXPECT_NEAR(passband_rms * std::sqrt(2.0), 1.0, 0.01);
+    EXPECT_LT(alias_rms, passband_rms * 0.001);  // at least 60 dB of rejection
 }

@@ -14,7 +14,7 @@ The goal is to make the repository reviewable as an engineering portfolio artifa
 | Goertzel detector | active | active | active | tone-detection plot | possible | add fixed-point detector notes |
 | Batched Goertzel | active | active | active | benchmark report | possible | add SIMD comparison table |
 | GCC-PHAT delay estimation | active | active | partial | delay-estimation plot | future | add noisy/multipath robustness sweep |
-| Rational L/M resampler | active | active | active | generated response / demo | possible | add alias rejection metric |
+| Rational L/M resampler | batch polyphase FIR | zero-stuffed reference, DC, tone and alias rejection | planned ratio sweep | [Lab 05 and downsampling measurement](labs/lab05_resampling_polyphase.md) | possible | sweep rejection across the transition band |
 | IQ file analysis demo | active | smoke/demo | planned | demo output | not direct | add small public CI16 vector |
 | SIMD / AVX2 path | optional | active where supported | active | performance report | not direct | add scalar-vs-AVX2 summary table |
 | CMake package export | active | installed consumer smoke in CMake CI (Linux/Windows) | not applicable | README example | not applicable | document a tagged package-release check |
