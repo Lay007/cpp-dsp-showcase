@@ -298,17 +298,28 @@ Signal resample_rational(const Signal& input, int up_factor, int down_factor, in
     const double cutoff = 0.5 / static_cast<double>(std::max(up_factor, down_factor)) * cutoff_scale;
     auto anti_alias = design_lowpass_fir(filter_taps, cutoff);
     for (double& tap : anti_alias) tap *= static_cast<double>(up_factor);
-    Signal upsampled(input.size() * static_cast<std::size_t>(up_factor), 0.0);
-    for (std::size_t i = 0; i < input.size(); ++i) upsampled[i * static_cast<std::size_t>(up_factor)] = input[i];
-    const Signal filtered = convolve(upsampled, anti_alias);
-    const std::size_t expected = static_cast<std::size_t>(std::ceil(static_cast<double>(input.size()) * up_factor / down_factor));
+    const auto up = static_cast<std::size_t>(up_factor);
+    const auto down = static_cast<std::size_t>(down_factor);
+    const std::size_t delay = (anti_alias.size() - 1) / 2;
     Signal output;
-    output.reserve(expected);
-    const std::size_t delay = static_cast<std::size_t>((filter_taps - 1) / 2);
-    for (std::size_t i = 0; i < expected; ++i) {
-        const std::size_t index = delay + i * static_cast<std::size_t>(down_factor);
-        if (index >= filtered.size()) break;
-        output.push_back(filtered[index]);
+    // input_index and phase represent output time in units of 1/up input samples.
+    std::size_t input_index = 0;
+    std::size_t phase = 0;
+    while (input_index < input.size()) {
+        const std::size_t delayed_phase = phase + delay;
+        const std::size_t newest = input_index + delayed_phase / up;
+        double sum = 0.0;
+        std::size_t offset = 0;
+        for (std::size_t tap = delayed_phase % up; tap < anti_alias.size() && offset <= newest;
+             tap += up, ++offset) {
+            if (newest - offset < input.size()) {
+                sum += input[newest - offset] * anti_alias[tap];
+            }
+        }
+        output.push_back(sum);
+        phase += down;
+        input_index += phase / up;
+        phase %= up;
     }
     return output;
 }
