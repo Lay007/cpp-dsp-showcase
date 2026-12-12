@@ -12,6 +12,9 @@ struct GccPhatResult {
     double score{};
 };
 
+// Full, unclipped convolution with single-precision products and accumulation.
+std::vector<float> convolve_f32(const std::vector<float>& signal,
+                                const std::vector<float>& kernel);
 Signal convolve(const Signal& signal, const Signal& kernel);
 Signal convolve_fft_overlap_save(const Signal& signal,
                                  const Signal& kernel,

@@ -2,7 +2,7 @@
 
 Run `python tools/generate_fir_vectors.py --check` from the repository root.
 Omit `--check` to regenerate the committed CSV files with the independent Python
-integer/Fraction reference. CTest consumes these same files for C++ floating
+integer/Fraction reference. CTest consumes these same files for C++ float32 (convolve_f32), double
 convolution and `dsp_core::dsp::convolve_q15`.
 
 Inputs and coefficients are signed Q1.15 integers. Output is full convolution
@@ -17,3 +17,24 @@ rounding ties, both saturation rails and the -32768 endpoint. Plain CSV allows
 MATLAB (`readtable`) and a future RTL testbench to consume the identical data.
 This is Python/C++ simulation evidence; MATLAB, RTL and board agreement remain
 unmeasured. It does not establish filter-design quantization error or RF accuracy.
+
+## Streaming comparison on the host
+
+The seven cases contain 117 outputs. The 67-sample stream stresses block
+boundaries and asymmetric taps. The wide_sum case exceeds signed 32-bit
+accumulation and exercises cancellation after a large partial sum. Check
+float32 against the unclipped float64 column with absolute tolerance 1e-6.
+Compare Q15 exactly, including both rounding ties and saturation.
+
+With [embedded-dsp](https://github.com/Lay007/embedded-dsp) in a sibling
+checkout, run from the cpp-dsp-showcase root with Python 3, C11 and C++17
+compilers (on Windows use an MSVC developer shell).
+
+```sh
+python tools/generate_fir_vectors.py --check
+python ../embedded-dsp/tests/check_shared_fir.py verification/vectors/fir_q15 --cpp . --report fir-report.json
+```
+
+The second command compiles both implementations locally. It compares
+the batch C++ results with C streaming output after each reset and block
+partition. See the embedded-dsp README for the tested block sizes.

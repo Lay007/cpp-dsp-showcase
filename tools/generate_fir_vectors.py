@@ -6,6 +6,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "verification/vectors/fir_q15"
 CASES = {
+    # Three full-scale products exceed a signed 32-bit accumulator.
+    "wide_sum": ([-32768] * 4 + [32767] * 4, [-32768] * 4),
+    "stream": ([(i * 7919 + 3571) % 65536 - 32768 for i in range(67)],
+               [3127, -1234, 53, 7781, -1467, 987, 31, -2021, 1111]),
     "impulse": ([32767, 0, 0, 0], [8192, 16384, 8192]),
     "signed": ([1234, -2345, 32767, -32768, 1, -1, 0], [16384, -8192, 4096]),
     "ties": ([1, -1, 3, -3, 32767, -32768], [16384]),

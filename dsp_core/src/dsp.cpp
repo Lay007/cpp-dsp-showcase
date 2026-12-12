@@ -83,6 +83,19 @@ inline double dot_product_avx2(const double* a, const double* b, std::size_t n) 
 #endif
 }  // namespace
 
+std::vector<float> convolve_f32(const std::vector<float>& signal,
+                                const std::vector<float>& kernel) {
+    if (signal.empty() || kernel.empty()) return {};
+    std::vector<float> output(signal.size() + kernel.size() - 1, 0.0f);
+    // Visit taps in causal order to match the streaming FIR across block boundaries.
+    for (std::size_t k = 0; k < kernel.size(); ++k) {
+        for (std::size_t i = 0; i < signal.size(); ++i) {
+            output[i + k] += signal[i] * kernel[k];
+        }
+    }
+    return output;
+}
+
 Signal convolve(const Signal& signal, const Signal& kernel) {
     if (signal.empty() || kernel.empty()) return {};
     const std::size_t n = signal.size();
