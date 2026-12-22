@@ -37,3 +37,6 @@ Thumbs.db
 *.bak
 *.swp
 *.swo
+
+# Python bytecode from tools/
+__pycache__/

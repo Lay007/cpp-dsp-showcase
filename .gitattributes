@@ -1,1 +1,2 @@
 verification/vectors/fir_q15/*.csv text eol=lf
+verification/vectors/fir_q15_profiles/* text eol=lf
