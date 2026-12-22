@@ -1,0 +1,69 @@
+{
+ "control_tests": 4,
+ "executed": 5,
+ "killed": 5,
+ "mutants": [
+  {
+   "id": "CPP1",
+   "file": "dsp_core/include/dsp_core/fixed_fir.hpp",
+   "original": "-((-sum + 16384) / 32768)",
+   "mutated": "-((-sum + 16383) / 32768)",
+   "expected_effect": "negative ties round toward zero",
+   "status": "KILLED",
+   "failed_tests": [
+    "DspFirProfiles.FixedPointMatchesHalfAwayContract",
+    "DspFixedFir.SharedPythonVectorsMatchFixedAndFloatingConvolution"
+   ]
+  },
+  {
+   "id": "CPP2",
+   "file": "dsp_core/include/dsp_core/fixed_fir.hpp",
+   "original": "std::clamp<std::int64_t>(rounded, -32768, 32767)",
+   "mutated": "rounded",
+   "expected_effect": "overflow wraps instead of saturating",
+   "status": "KILLED",
+   "failed_tests": [
+    "DspFirProfiles.FixedPointMatchesHalfAwayContract",
+    "DspFixedFir.EmptyInputsAndAccumulatorBound",
+    "DspFixedFir.SharedPythonVectorsMatchFixedAndFloatingConvolution"
+   ]
+  },
+  {
+   "id": "CPP3",
+   "file": "dsp_core/include/dsp_core/fixed_fir.hpp",
+   "original": "std::int64_t sum = 0;",
+   "mutated": "std::int32_t sum = 0;",
+   "expected_effect": "the accumulator wraps above 2^31",
+   "status": "KILLED",
+   "failed_tests": [
+    "DspFirProfiles.FixedPointMatchesHalfAwayContract",
+    "DspFixedFir.SharedPythonVectorsMatchFixedAndFloatingConvolution"
+   ]
+  },
+  {
+   "id": "CPP4",
+   "file": "dsp_core/include/dsp_core/fixed_fir.hpp",
+   "original": "std::min(n + 1, taps.size())",
+   "mutated": "std::min(n, taps.size())",
+   "expected_effect": "the newest tap is skipped at the start",
+   "status": "KILLED",
+   "failed_tests": [
+    "DspFirProfiles.FixedPointMatchesHalfAwayContract",
+    "DspFixedFir.EmptyInputsAndAccumulatorBound",
+    "DspFixedFir.SharedPythonVectorsMatchFixedAndFloatingConvolution"
+   ]
+  },
+  {
+   "id": "CPP5",
+   "file": "dsp_core/include/dsp_core/fixed_fir.hpp",
+   "original": "n >= input.size() ? n - input.size() + 1 : 0",
+   "mutated": "n >= input.size() ? n - input.size() + 2 : 0",
+   "expected_effect": "the tail loses one product",
+   "status": "KILLED",
+   "failed_tests": [
+    "DspFirProfiles.FixedPointMatchesHalfAwayContract",
+    "DspFixedFir.SharedPythonVectorsMatchFixedAndFloatingConvolution"
+   ]
+  }
+ ]
+}

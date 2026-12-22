@@ -76,6 +76,19 @@ The repository CI should answer five questions:
 4. Can an external consumer use the installed package?
 5. Are benchmark and documentation assets still valid?
 
+## Mutation test of the Q15 FIR
+
+```bash
+python tools/mutation_test_fixed_fir.py --output mutation.json
+```
+
+The script builds temporary copies of the repository, each with one defect in
+`fixed_fir.hpp`: wrong rounding, missing saturation, a narrow accumulator and
+two convolution bounds. An unmodified copy must pass first, and a copy that does
+not compile is not counted as detected. The
+[recorded run](../verification/fixed_fir_mutation.json) with GCC 13.3 detected
+all five defects.
+
 ## Future extensions
 
 - SIMD equivalence validation;
