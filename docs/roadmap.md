@@ -12,6 +12,10 @@ This roadmap keeps the repository focused on demonstrable DSP engineering value.
 | Documentation | Add FPGA mapping notes | bridge from C++ to RTL |
 | Demo | Add IQ analysis report | practical SDR relevance |
 
+## Current state of the Q15 FIR
+
+The vectors, the C++ kernel, its tests and its mutation test are complete on branch `feat/exp005-bit-exact-fir`. They ran locally with MSVC, GCC, GCC with AVX2 and GCC with sanitizers. The workflows start only for `main` and pull requests, so GitHub has not run them for this branch. Next step here: a pull request, merged before the consumers, that keeps commit `d565299` reachable. See [cross-repository use](golden-vector-policy.md#cross-repository-use).
+
 ## Medium-term improvements
 
 - fixed-point reference layer;

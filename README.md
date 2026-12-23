@@ -180,4 +180,7 @@ MIT
 
 The [shared Q15 vector package](verification/vectors/fir_q15/README.md) checks
 Python reference, C++ float and C++ fixed-point convolution with explicit
-rounding and saturation. RTL and hardware qualification remain future work.
+rounding and saturation. Two other repositories check C, CMSIS-DSP and RTL
+implementations against the same data in emulation and simulation; see
+[cross-repository use](docs/golden-vector-policy.md#cross-repository-use).
+Runs of the Q15 filter on a board remain future work.

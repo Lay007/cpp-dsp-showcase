@@ -14,9 +14,10 @@ floating filter. Unclipped fixed output must agree within half a Q15 LSB.
 
 Cases exercise impulse response, signed samples/taps, positive and negative
 rounding ties, both saturation rails and the -32768 endpoint. Plain CSV allows
-MATLAB (`readtable`) and a future RTL testbench to consume the identical data.
-This is Python/C++ simulation evidence; MATLAB, RTL and board agreement remain
-unmeasured. It does not establish filter-design quantization error or RF accuracy.
+MATLAB (`readtable`) and an RTL testbench to consume the identical data. The
+cases are part of [`fir_q15_profiles`](../fir_q15_profiles/README.md), which RTL
+simulation in zynq-sdr-course uses. This check itself is Python/C++ evidence;
+MATLAB and board agreement remain unmeasured. It does not establish filter-design quantization error or RF accuracy.
 
 ## Streaming comparison on the host
 

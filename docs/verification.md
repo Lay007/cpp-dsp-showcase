@@ -34,7 +34,8 @@ Each vector should include:
 
 For DSP systems that later move into FPGA or embedded targets:
 
-- floating-point behavior should be treated as a golden reference;
+- floating-point behavior should be treated as a golden reference for accuracy;
+- the Q15 FIR also has an exact integer contract, and its implementations are compared bit for bit, see [cross-repository use](golden-vector-policy.md#cross-repository-use);
 - fixed-point behavior should be compared using explicit error metrics;
 - plots should include deviation visibility when possible.
 
